@@ -1,0 +1,237 @@
+/* ==========================================================================
+   Anthropic Claude WebUI · Claude Design System (--cds-*) Tokens
+   Derived from claude-ux.md (Warm Paper Editorial Light Mode Default + Dark Mode)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Warm Paper Surface Hierarchy (Light Default) --- */
+  --cds-bg-canvas: #faf9f5;
+  --cds-bg-canvas-rgb: 250 249 245;
+  --cds-bg-sidebar: #f5f4ef;
+  --cds-bg-sidebar-rgb: 245 244 239;
+  --cds-bg-surface: #ffffff;
+  --cds-bg-surface-rgb: 255 255 255;
+  --cds-bg-subtle: #f0eee6;
+  --cds-bg-subtle-rgb: 240 238 230;
+  --cds-bg-user-bubble: #f0eee6;
+  --cds-bg-user-bubble-rgb: 240 238 230;
+
+  /* --- Neutral & Gray Scale (from claude-ux.md) --- */
+  --cds-gray-40: #f3f3f3;
+  --cds-gray-50: #efefef;
+  --cds-neutral-60: #ececec;
+  --cds-gray-80: #e6e6e6;
+  --cds-neutral-200: #c2c2c2;
+  --cds-gray-450: #797979;
+  --cds-neutral-550: #5e5e5e;
+  --cds-neutral-800: #202020;
+  --cds-neutral-820: #1c1c1c;
+
+  /* --- Text & Border Tokens (Light) --- */
+  --cds-text-primary: #1c1c1c;
+  --cds-text-primary-rgb: 28 28 28;
+  --cds-text-secondary: #5e5e5e;
+  --cds-text-secondary-rgb: 94 94 94;
+  --cds-text-muted: #797979;
+  --cds-text-muted-rgb: 121 121 121;
+  --cds-border-subtle: rgba(28, 28, 28, 0.10);
+  --cds-border-default: rgba(28, 28, 28, 0.16);
+  --cds-bg-neutral-hover: rgba(0, 0, 0, 0.06);
+  --cds-bg-neutral-active: rgba(0, 0, 0, 0.10);
+
+  /* --- Brand & Semantic Accents (exact claude-ux.md values) --- */
+  --cds-fill-brand: #ba5b3c;
+  --cds-fill-brand-rgb: 186 91 60;
+  --cds-clay-emphasized: #ba5b3c;
+  --cds-clay-bright: #d97757;
+  --cds-on-brand: #ffffff;
+
+  --cds-fill-accent: #257de0;
+  --cds-fill-accent-rgb: 37 125 224;
+  --cds-role-accent-fill-hover: #2370cd;
+  --cds-bg-accent: color-mix(in srgb, #257de0 12%, transparent);
+
+  --cds-fill-pro: #785ee8;
+  --cds-fill-pro-rgb: 120 94 232;
+  --cds-fill-pro-hover: #6a4ce2;
+  --cds-bg-pro: color-mix(in srgb, #785ee8 12%, transparent);
+  --cds-border-pro: color-mix(in srgb, #785ee8 22.2%, transparent);
+
+  --cds-fill-success: #10a122;
+  --cds-text-success: #0a4d10;
+  --cds-mineral: #629987;
+  --cds-bg-success: color-mix(in srgb, #10a122 14%, transparent);
+  --cds-bg-tint-yellow: #fbb3151f;
+  --cds-text-tint-yellow: #895902;
+  --cds-danger: #c83839;
+
+  /* --- Layout & Geometry Tokens --- */
+  --static-sidebar-width: 288px;
+  --radius-composer: 1rem;
+  --radius-md: 0.375rem;
+  --df-ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  /* --- Claude Ultra-Soft Layered Sheet Shadow --- */
+  --cds-sheet-shadow: 0 1px 2px rgba(28, 28, 28, 0.04), 0 4px 16px rgba(28, 28, 28, 0.05);
+  --cds-composer-shadow: 0 2px 8px rgba(28, 28, 28, 0.04), 0 8px 24px rgba(28, 28, 28, 0.04);
+
+  /* --- Editorial Typography Stack --- */
+  --font-claude-serif: "Newsreader", "Source Serif 4", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --font-claude-sans: "Inter", "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-claude-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* --- Code Block Syntax (Warm Editorial Light) --- */
+  --cds-code-bg: #f5f4ef;
+  --cds-code-header: #eceae1;
+  --cds-tok-kw: #9b3b1e;
+  --cds-tok-str: #1f6f43;
+  --cds-tok-cm: #797979;
+  --cds-tok-fn: #1b64be;
+  --cds-tok-num: #895902;
+  --cds-tok-var: #6a4ce2;
+}
+
+/* ==========================================================================
+   Dark Theme (.dark) - Warm Charcoal Anthropic Palette
+   ========================================================================== */
+.dark {
+  color-scheme: dark;
+
+  --cds-bg-canvas: #262624;
+  --cds-bg-canvas-rgb: 38 38 36;
+  --cds-bg-sidebar: #1f1e1d;
+  --cds-bg-sidebar-rgb: 31 30 29;
+  --cds-bg-surface: #30302e;
+  --cds-bg-surface-rgb: 48 48 46;
+  --cds-bg-subtle: #383734;
+  --cds-bg-subtle-rgb: 56 55 52;
+  --cds-bg-user-bubble: #1b1b19;
+  --cds-bg-user-bubble-rgb: 27 27 25;
+
+  --cds-text-primary: #eceae4;
+  --cds-text-primary-rgb: 236 234 228;
+  --cds-text-secondary: #b2afa6;
+  --cds-text-secondary-rgb: 178 175 166;
+  --cds-text-muted: #8a877f;
+  --cds-text-muted-rgb: 138 135 127;
+  --cds-border-subtle: rgba(236, 234, 228, 0.10);
+  --cds-border-default: rgba(236, 234, 228, 0.16);
+  --cds-bg-neutral-hover: rgba(255, 255, 255, 0.07);
+  --cds-bg-neutral-active: rgba(255, 255, 255, 0.12);
+
+  --cds-fill-brand: #d97757;
+  --cds-fill-brand-rgb: 217 119 87;
+  --cds-clay-emphasized: #d97757;
+  --cds-clay-bright: #e38b6d;
+  --cds-on-brand: #1c1c1c;
+  --cds-text-success: #86cfa2;
+  --cds-text-tint-yellow: #f0c36d;
+
+  --cds-sheet-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.24);
+  --cds-composer-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+
+  --cds-code-bg: #1c1c1a;
+  --cds-code-header: #252522;
+  --cds-tok-kw: #e59377;
+  --cds-tok-str: #86cfa2;
+  --cds-tok-cm: #8a877f;
+  --cds-tok-fn: #7cb6f5;
+  --cds-tok-num: #f0c36d;
+  --cds-tok-var: #b8abf7;
+}
+
+/* ==========================================================================
+   Base Styling & Editorial Utilities
+   ========================================================================== */
+html,
+body {
+  font-family: var(--font-claude-sans);
+  background-color: var(--cds-bg-canvas);
+  color: var(--cds-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: var(--font-claude-serif);
+}
+
+.cds-interactive {
+  transition: background-color 140ms var(--df-ease-out-cubic),
+              border-color 140ms var(--df-ease-out-cubic),
+              color 140ms var(--df-ease-out-cubic),
+              opacity 140ms var(--df-ease-out-cubic);
+}
+
+.cds-sheet {
+  box-shadow: var(--cds-sheet-shadow);
+}
+
+.cds-composer-elevation {
+  box-shadow: var(--cds-composer-shadow);
+}
+
+/* Sidebar Smooth Collapse */
+#sidebar {
+  transition: width 220ms var(--df-ease-out-cubic),
+              transform 220ms var(--df-ease-out-cubic),
+              background-color 180ms var(--df-ease-out-cubic);
+}
+
+#sidebar[data-collapsed="true"] .sidebar-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#sidebar[data-collapsed="true"] .sidebar-full-only {
+  display: none;
+}
+
+/* Subtle Warm Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(var(--cds-text-primary-rgb), 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--cds-text-primary-rgb), 0.25);
+}
+
+/* Syntax Highlighting */
+.tok-kw { color: var(--cds-tok-kw); font-weight: 500; }
+.tok-str { color: var(--cds-tok-str); }
+.tok-cm { color: var(--cds-tok-cm); font-style: italic; }
+.tok-fn { color: var(--cds-tok-fn); }
+.tok-num { color: var(--cds-tok-num); }
+.tok-var { color: var(--cds-tok-var); }
+
+/* Claude Thinking Pulse */
+@keyframes claude-spark-breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.08) rotate(30deg); opacity: 0.78; }
+}
+.claude-thinking-anim {
+  animation: claude-spark-breathe 2.4s var(--df-ease-out-cubic) infinite;
+}
+
+/* Accessible Focus */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--cds-fill-accent);
+  outline-offset: 1px;
+}
+#composerInput:focus-visible {
+  outline: none;
+}

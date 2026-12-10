@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gemini · Material Design 3 (Tailwind CSS)</title>
+
+  <!-- Google Fonts & Material Symbols Outlined -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet"
+  />
+
+  <!-- M3 Design Tokens -->
+  <link rel="stylesheet" href="./tokens.css" />
+
+  <!-- Tailwind CSS CDN with M3 Semantic Token Mapping -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: 'rgb(var(--md-sys-color-surface-rgb) / <alpha-value>)',
+            'surface-bright': 'rgb(var(--md-sys-color-surface-bright-rgb) / <alpha-value>)',
+            'surface-dim': 'rgb(var(--md-sys-color-surface-dim-rgb) / <alpha-value>)',
+            'surface-container-lowest': 'rgb(var(--md-sys-color-surface-container-lowest-rgb) / <alpha-value>)',
+            'surface-container-low': 'rgb(var(--md-sys-color-surface-container-low-rgb) / <alpha-value>)',
+            'surface-container': 'rgb(var(--md-sys-color-surface-container-rgb) / <alpha-value>)',
+            'surface-container-high': 'rgb(var(--md-sys-color-surface-container-high-rgb) / <alpha-value>)',
+            'surface-container-highest': 'rgb(var(--md-sys-color-surface-container-highest-rgb) / <alpha-value>)',
+            'on-surface': 'rgb(var(--md-sys-color-on-surface-rgb) / <alpha-value>)',
+            'on-surface-variant': 'rgb(var(--md-sys-color-on-surface-variant-rgb) / <alpha-value>)',
+            outline: 'rgb(var(--md-sys-color-outline-rgb) / <alpha-value>)',
+            'outline-variant': 'rgb(var(--md-sys-color-outline-variant-rgb) / <alpha-value>)',
+            primary: 'rgb(var(--md-sys-color-primary-rgb) / <alpha-value>)',
+            'on-primary': 'rgb(var(--md-sys-color-on-primary-rgb) / <alpha-value>)',
+            'primary-container': 'rgb(var(--md-sys-color-primary-container-rgb) / <alpha-value>)',
+            'on-primary-container': 'rgb(var(--md-sys-color-on-primary-container-rgb) / <alpha-value>)',
+            'secondary-container': 'rgb(var(--md-sys-color-secondary-container-rgb) / <alpha-value>)',
+            'on-secondary-container': 'rgb(var(--md-sys-color-on-secondary-container-rgb) / <alpha-value>)',
+            tertiary: 'rgb(var(--md-sys-color-tertiary-rgb) / <alpha-value>)',
+            error: 'rgb(var(--md-sys-color-error-rgb) / <alpha-value>)',
+          },
+          fontFamily: {
+            sans: ['var(--gds-font-sans)'],
+            mono: ['var(--gds-font-mono)'],
+          },
+          transitionTimingFunction: {
+            m3: 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Default to Light Mode (matching gemini-google-ux.md); restore dark only if explicitly chosen -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem('gemini-m3-theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+</head>
+
+<body class="h-full overflow-hidden bg-surface text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+  <!-- Global SVG Gradient Definitions (never display:none so url(#geminiSparkGrad) always resolves) -->
+  <svg width="0" height="0" class="pointer-events-none absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="geminiSparkGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#4285F4" />
+        <stop offset="48%" stop-color="#9B72CB" />
+        <stop offset="100%" stop-color="#D96570" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- App Orchestrator Shell (mirrors <chat-app-orchestrator> -> <chat-app>) -->
+  <div id="appShell" class="relative flex h-full w-full overflow-hidden">
+
+    <!-- Mobile Backdrop -->
+    <div
+      id="mobileBackdrop"
+      class="fixed inset-0 z-30 hidden bg-black/40 backdrop-blur-[1px] transition-opacity duration-200 md:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ====================================================================
+         LEFT NAVIGATION RAIL / SIDEBAR (M3 Surface Container)
+         ==================================================================== -->
+    <aside
+      id="sidebar"
+      data-collapsed="false"
+      aria-label="主导航栏"
+      class="fixed inset-y-0 left-0 z-40 flex h-full w-[280px] -translate-x-full flex-col bg-surface-container text-on-surface md:static md:translate-x-0 md:shrink-0"
+    >
+      <!-- Sidebar Top Controls -->
+      <div class="flex h-16 items-center justify-between px-3.5 pt-1">
+        <button
+          id="sidebarToggleBtn"
+          type="button"
+          title="展开或收起菜单"
+          aria-label="展开或收起菜单"
+          aria-expanded="true"
+          class="m3-state-layer flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+        >
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+
+        <button
+          id="sidebarSearchToggleBtn"
+          type="button"
+          title="搜索对话 (Ctrl+K)"
+          aria-label="搜索对话"
+          class="sidebar-collapsible m3-state-layer flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+        >
+          <span class="material-symbols-outlined">search</span>
+        </button>
+      </div>
+
+      <!-- Inline Search Bar (collapsible) -->
+      <div id="sidebarSearchWrap" class="sidebar-section-full hidden px-3 pb-2">
+        <div class="flex items-center gap-2 rounded-full bg-surface-container-high px-3.5 py-2 ring-1 ring-transparent focus-within:ring-primary">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant">search</span>
+          <input
+            id="sidebarSearchInput"
+            type="text"
+            placeholder="搜索历史对话..."
+            class="w-full bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant/75 focus:outline-none"
+          />
+          <button
+            id="sidebarSearchClear"
+            type="button"
+            aria-label="清空搜索"
+            class="hidden h-5 w-5 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08]"
+          >
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- New Chat Pill FAB (M3 Tonal Capsule) -->
+      <div class="px-3 py-2">
+        <button
+          id="newChatBtn"
+          type="button"
+          title="发起新对话 (Ctrl+Shift+O)"
+          class="m3-state-layer group flex h-11 w-full items-center gap-3 rounded-full bg-surface-container-highest/90 px-3 text-sm font-medium text-on-surface-variant hover:bg-on-surface/[0.08] hover:text-on-surface active:bg-on-surface/[0.12]"
+        >
+          <span class="material-symbols-outlined shrink-0 text-[20px]">edit_square</span>
+          <span class="sidebar-collapsible truncate">发起新对话</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Navigation Body -->
+      <div class="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+        <!-- Gems Section -->
+        <section class="sidebar-section-full" aria-label="Gems">
+          <div class="flex items-center justify-between px-3 pb-1.5">
+            <span class="text-xs font-medium tracking-wide text-on-surface-variant">Gems</span>
+            <span class="rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-medium text-on-surface-variant">专家模式</span>
+          </div>
+          <div id="gemsList" class="space-y-0.5">
+            <!-- Populated by app.js -->
+          </div>
+        </section>
+
+        <!-- Recent Conversations -->
+        <section class="sidebar-section-full" aria-label="最近对话">
+          <div class="flex items-center justify-between px-3 pb-1.5">
+            <span class="text-xs font-medium tracking-wide text-on-surface-variant">最近</span>
+            <span id="recentCount" class="text-[11px] text-on-surface-variant/70"></span>
+          </div>
+          <div id="recentChatsList" class="space-y-0.5">
+            <!-- Populated by app.js -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Sidebar Footer Utilities -->
+      <div class="mt-auto border-t border-outline-variant/30 px-3 py-2.5 space-y-0.5">
+        <button
+          id="openShowcaseSidebarBtn"
+          type="button"
+          title="M3 组件与设计规范"
+          class="m3-state-layer flex h-10 w-full items-center gap-3 rounded-full px-3 text-sm text-on-surface-variant hover:bg-on-surface/[0.08] hover:text-on-surface active:bg-on-surface/[0.12]"
+        >
+          <span class="material-symbols-outlined shrink-0 text-[20px]">palette</span>
+          <span class="sidebar-collapsible truncate">M3 组件库</span>
+        </button>
+
+        <div class="relative">
+          <button
+            id="settingsMenuBtn"
+            type="button"
+            title="设置与帮助"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            class="m3-state-layer flex h-10 w-full items-center gap-3 rounded-full px-3 text-sm text-on-surface-variant hover:bg-on-surface/[0.08] hover:text-on-surface active:bg-on-surface/[0.12]"
+          >
+            <span class="material-symbols-outlined shrink-0 text-[20px]">settings</span>
+            <span class="sidebar-collapsible truncate">设置与帮助</span>
+          </button>
+
+          <!-- Settings Popover Menu (M3 Menu Surface) -->
+          <div
+            id="settingsMenu"
+            role="menu"
+            class="hidden absolute bottom-12 left-0 z-50 w-64 rounded-2xl bg-surface-container-low p-1.5 ring-1 ring-outline-variant/50 shadow-[0_2px_6px_2px_rgba(0,0,0,0.10)]"
+          >
+            <button
+              id="menuThemeToggle"
+              type="button"
+              role="menuitem"
+              class="m3-state-layer flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+            >
+              <span class="flex items-center gap-3">
+                <span id="menuThemeIcon" class="material-symbols-outlined text-[20px] text-on-surface-variant">dark_mode</span>
+                <span>深色主题</span>
+              </span>
+              <!-- M3 Switch Visual -->
+              <span id="menuThemeSwitch" class="relative inline-flex h-6 w-10 items-center rounded-full bg-surface-container-highest transition-colors">
+                <span id="menuThemeKnob" class="inline-block h-4 w-4 translate-x-1 rounded-full bg-outline transition-transform"></span>
+              </span>
+            </button>
+
+            <button
+              id="menuCompactWidthToggle"
+              type="button"
+              role="menuitem"
+              class="m3-state-layer flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+            >
+              <span class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant">width_wide</span>
+                <span>宽屏对话视图</span>
+              </span>
+              <span id="wideViewCheck" class="material-symbols-outlined hidden text-[18px] text-primary">check</span>
+            </button>
+
+            <div class="my-1 h-px bg-outline-variant/40"></div>
+
+            <button
+              id="menuExportChat"
+              type="button"
+              role="menuitem"
+              class="m3-state-layer flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+            >
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">download</span>
+              <span>导出当前对话 (.md)</span>
+            </button>
+
+            <button
+              id="menuClearHistory"
+              type="button"
+              role="menuitem"
+              class="m3-state-layer flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-error hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+            >
+              <span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+              <span>重置演示数据</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Location / Status Indicator -->
+        <div class="sidebar-section-full flex items-center gap-2 px-3 pt-2 text-[11px] text-on-surface-variant/80">
+          <span class="h-1.5 w-1.5 rounded-full bg-tertiary"></span>
+          <span class="truncate">M3 Design System · Tailwind CSS</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN WORKSPACE COLUMN
+         ==================================================================== -->
+    <div class="flex min-w-0 flex-1 flex-col bg-surface">
+
+      <!-- TOP APP BAR -->
+      <header class="z-20 flex h-16 shrink-0 items-center justify-between px-3 sm:px-5">
+        <!-- Left: Mobile Menu + Model Selector -->
+        <div class="flex items-center gap-1.5">
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            aria-label="打开导航菜单"
+            class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12] md:hidden"
+          >
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+
+          <!-- Model Switcher Dropdown -->
+          <div class="relative">
+            <button
+              id="modelSwitcherBtn"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="m3-state-layer flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-left hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+            >
+              <div class="flex flex-col leading-tight">
+                <div class="flex items-center gap-1">
+                  <span class="text-[19px] font-medium tracking-[-0.01em] text-on-surface">Gemini</span>
+                  <span class="material-symbols-outlined text-[20px] text-on-surface-variant">arrow_drop_down</span>
+                </div>
+                <span id="activeModelSubtitle" class="text-[11px] font-medium text-on-surface-variant">2.5 Flash</span>
+              </div>
+            </button>
+
+            <!-- Model Popover -->
+            <div
+              id="modelMenu"
+              role="menu"
+              class="hidden absolute left-0 top-14 z-50 w-80 rounded-2xl bg-surface-container-low p-2 ring-1 ring-outline-variant/50 shadow-[0_2px_6px_2px_rgba(0,0,0,0.10)]"
+            >
+              <div class="px-3 py-1.5 text-xs font-medium text-on-surface-variant">选择模型</div>
+              <div id="modelOptions" class="space-y-1">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Gem Pill (when a Gem is selected) -->
+          <div
+            id="activeGemBadge"
+            class="hidden items-center gap-1.5 rounded-full bg-primary-container/80 px-3 py-1 text-xs font-medium text-on-primary-container"
+          >
+            <span id="activeGemIcon" class="material-symbols-outlined text-[15px]">diamond</span>
+            <span id="activeGemName">Gem</span>
+            <button
+              id="clearGemBtn"
+              type="button"
+              aria-label="退出 Gem 模式"
+              class="ml-0.5 flex h-4 w-4 items-center justify-center rounded-full hover:bg-on-surface/[0.12]"
+            >
+              <span class="material-symbols-outlined text-[13px]">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: View Switcher + Temp Chat + Theme + Avatar -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Mode Segmented Pill: Chat vs M3 UI Kit -->
+          <div class="hidden sm:flex items-center rounded-full bg-surface-container p-1 ring-1 ring-outline-variant/40">
+            <button
+              id="viewChatTab"
+              type="button"
+              class="m3-state-layer flex items-center gap-1.5 rounded-full bg-surface-bright px-3 py-1 text-xs font-medium text-on-surface"
+            >
+              <span class="material-symbols-outlined text-[16px]">chat_bubble</span>
+              <span>对话</span>
+            </button>
+            <button
+              id="viewKitTab"
+              type="button"
+              class="m3-state-layer flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-on-surface-variant hover:bg-on-surface/[0.08]"
+            >
+              <span class="material-symbols-outlined text-[16px]">widgets</span>
+              <span>M3 组件库</span>
+            </button>
+          </div>
+
+          <!-- Temporary Chat Toggle -->
+          <button
+            id="tempChatBtn"
+            type="button"
+            title="临时对话（不保存到历史记录）"
+            aria-pressed="false"
+            class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+          >
+            <span class="material-symbols-outlined">chat_dashed</span>
+          </button>
+
+          <!-- Theme Quick Toggle -->
+          <button
+            id="headerThemeBtn"
+            type="button"
+            title="切换浅色 / 深色主题"
+            aria-label="切换浅色或深色主题"
+            class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+          >
+            <span id="headerThemeIcon" class="material-symbols-outlined">dark_mode</span>
+          </button>
+
+          <!-- Account Avatar with Gemini Gradient Ring -->
+          <div class="relative">
+            <button
+              id="accountBtn"
+              type="button"
+              aria-label="Google 账号"
+              class="flex h-9 w-9 items-center justify-center rounded-full p-[2px] transition-transform hover:scale-105 active:scale-95"
+              style="background: linear-gradient(135deg, var(--bard-color-bard-avatar-v2-basic-circle-stop-1), var(--bard-color-bard-avatar-v2-basic-circle-stop-2), var(--bard-color-bard-avatar-v2-basic-circle-stop-3));"
+            >
+              <span class="flex h-full w-full items-center justify-center rounded-full bg-surface-container-high text-xs font-semibold text-on-surface">
+                U
+              </span>
+            </button>
+
+            <div
+              id="accountMenu"
+              class="hidden absolute right-0 top-12 z-50 w-72 rounded-3xl bg-surface-container-low p-4 ring-1 ring-outline-variant/50 shadow-[0_2px_6px_2px_rgba(0,0,0,0.10)]"
+            >
+              <div class="flex items-center gap-3 pb-3 border-b border-outline-variant/40">
+                <div
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+                  style="background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);"
+                >
+                  U
+                </div>
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-medium text-on-surface">Gemini Explorer</div>
+                  <div class="truncate text-xs text-on-surface-variant">explorer@google.design</div>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center justify-between rounded-2xl bg-surface-container px-3 py-2 text-xs">
+                <span class="text-on-surface-variant">当前方案</span>
+                <span class="rounded-full bg-primary-container px-2.5 py-0.5 font-medium text-on-primary-container">Gemini Advanced</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Temporary Chat Notice Banner -->
+      <div
+        id="tempChatBanner"
+        class="hidden mx-auto mb-1 flex items-center gap-2 rounded-full bg-surface-container-high px-4 py-1.5 text-xs text-on-surface-variant"
+      >
+        <span class="material-symbols-outlined text-[16px] text-primary">visibility_off</span>
+        <span>临时对话已开启 — 本次对话不会出现在侧边栏历史记录中</span>
+      </div>
+
+      <!-- ====================================================================
+           VIEW 1: CHAT WORKSPACE (Zero-State + Conversation Thread + Composer)
+           ==================================================================== -->
+      <main id="chatView" class="relative flex min-h-0 flex-1 flex-col">
+
+        <!-- Scrollable Chat Area -->
+        <div id="chatScrollContainer" class="flex-1 overflow-y-auto px-4 pb-6 pt-2">
+          <div id="chatContentColumn" class="mx-auto w-full max-w-[820px] transition-[max-width] duration-200">
+
+            <!-- ZERO-STATE WELCOME PANEL -->
+            <section id="zeroState" class="flex min-h-[58vh] flex-col justify-center py-8 sm:py-12">
+              <div class="mb-8 space-y-2">
+                <div class="mb-4 inline-flex items-center gap-2.5">
+                  <!-- Gemini Four-Pointed Sparkle SVG -->
+                  <svg class="h-9 w-9" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <path
+                      d="M14 0C14.7 7.6 20.4 13.3 28 14C20.4 14.7 14.7 20.4 14 28C13.3 20.4 7.6 14.7 0 14C7.6 13.3 13.3 7.6 14 0Z"
+                      fill="url(#geminiSparkGrad)"
+                    />
+                  </svg>
+                  <span class="rounded-full bg-surface-container-high px-3 py-1 text-xs font-medium text-on-surface-variant">
+                    Material Design 3 · Tonal Surface
+                  </span>
+                </div>
+
+                <h1 class="text-3xl font-medium tracking-tight sm:text-[44px] sm:leading-[1.18]">
+                  <span class="gemini-greeting-gradient">你好，Explorer</span>
+                </h1>
+                <p id="zeroStateSubtitle" class="text-2xl font-normal tracking-tight text-on-surface-variant/75 sm:text-[36px] sm:leading-[1.22]">
+                  今天想一起探索什么？
+                </p>
+              </div>
+
+              <!-- Suggestion Prompt Chips (M3 Suggestion Cards / Pills) -->
+              <div id="suggestionChips" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <!-- Populated by app.js -->
+              </div>
+            </section>
+
+            <!-- ACTIVE CONVERSATION MESSAGES -->
+            <section id="messagesList" class="hidden space-y-7 pb-6 pt-2" aria-live="polite">
+              <!-- Rendered dynamically by app.js -->
+            </section>
+
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             FLOATING M3 COMPOSER (Large Rounded Container, Zero Heavy Shadow)
+             ================================================================== -->
+        <div class="shrink-0 bg-gradient-to-t from-surface via-surface to-transparent px-4 pb-3 pt-2">
+          <div id="composerColumn" class="mx-auto w-full max-w-[820px] transition-[max-width] duration-200">
+            <div
+              id="composerCard"
+              class="relative rounded-[28px] bg-surface-container-low border border-outline-variant/60 transition-colors duration-200 focus-within:border-primary/70 focus-within:bg-surface-container-lowest dark:focus-within:bg-surface-container"
+            >
+              <!-- Attachment Preview Strip -->
+              <div id="attachmentStrip" class="hidden flex-wrap items-center gap-2 px-4 pt-3.5">
+                <!-- Populated by app.js -->
+              </div>
+
+              <!-- Auto-Growing Textarea -->
+              <div class="px-5 pt-3.5 pb-1.5">
+                <textarea
+                  id="composerInput"
+                  rows="1"
+                  placeholder="问问 Gemini"
+                  aria-label="输入提示词"
+                  class="max-h-[200px] min-h-[28px] w-full resize-none bg-transparent text-[15px] leading-relaxed text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none"
+                ></textarea>
+              </div>
+
+              <!-- Bottom Toolbar inside Composer -->
+              <div class="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
+                <!-- Leading Actions: Add Attachment + Tool Filter Chips -->
+                <div class="flex flex-wrap items-center gap-1">
+                  <!-- Hidden Native File Input -->
+                  <input id="fileUploadInput" type="file" multiple class="hidden" />
+
+                  <!-- Plus Menu Trigger -->
+                  <div class="relative">
+                    <button
+                      id="plusMenuBtn"
+                      type="button"
+                      title="添加文件或代码"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                      class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                    >
+                      <span class="material-symbols-outlined">add</span>
+                    </button>
+
+                    <!-- Plus Popover Menu -->
+                    <div
+                      id="plusMenu"
+                      role="menu"
+                      class="hidden absolute bottom-12 left-0 z-50 w-56 rounded-2xl bg-surface-container-low p-1.5 ring-1 ring-outline-variant/50 shadow-[0_2px_6px_2px_rgba(0,0,0,0.10)]"
+                    >
+                      <button
+                        id="actionUploadLocal"
+                        type="button"
+                        role="menuitem"
+                        class="m3-state-layer flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                      >
+                        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">upload_file</span>
+                        <span>上传本地文件</span>
+                      </button>
+                      <button
+                        id="actionAttachSampleImage"
+                        type="button"
+                        role="menuitem"
+                        class="m3-state-layer flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                      >
+                        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">image</span>
+                        <span>附加示例设计稿</span>
+                      </button>
+                      <button
+                        id="actionAttachSampleCode"
+                        type="button"
+                        role="menuitem"
+                        class="m3-state-layer flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                      >
+                        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">code</span>
+                        <span>附加示例源码</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- M3 Tool Filter Chips -->
+                  <button
+                    type="button"
+                    data-tool="research"
+                    aria-pressed="false"
+                    class="tool-chip m3-state-layer inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">travel_explore</span>
+                    <span class="hidden sm:inline">Deep Research</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-tool="canvas"
+                    aria-pressed="false"
+                    class="tool-chip m3-state-layer inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">edit_note</span>
+                    <span class="hidden sm:inline">Canvas</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-tool="imagen"
+                    aria-pressed="false"
+                    class="tool-chip m3-state-layer inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                    <span class="hidden sm:inline">Imagen</span>
+                  </button>
+                </div>
+
+                <!-- Trailing Actions: Mic + Dynamic Send / Stop Button -->
+                <div class="flex items-center gap-1">
+                  <button
+                    id="voiceBtn"
+                    type="button"
+                    title="语音输入"
+                    aria-label="语音输入"
+                    aria-pressed="false"
+                    class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]"
+                  >
+                    <span id="voiceIcon" class="material-symbols-outlined">mic</span>
+                  </button>
+
+                  <button
+                    id="sendOrStopBtn"
+                    type="button"
+                    title="发送消息 (Enter)"
+                    aria-label="发送消息"
+                    disabled
+                    class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant/50 disabled:cursor-not-allowed"
+                  >
+                    <span id="sendOrStopIcon" class="material-symbols-outlined">arrow_upward</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-2 text-center text-[11px] text-on-surface-variant/75">
+              Gemini 可能会展示不准确的信息，因此请仔细核查其回复。 · 纯 Tailwind CSS + Material Design 3 复刻演示
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <!-- ====================================================================
+           VIEW 2: GEMINI M3 UI KIT & DESIGN TOKENS SHOWCASE
+           ==================================================================== -->
+      <section id="kitView" class="hidden min-h-0 flex-1 overflow-y-auto px-4 pb-12 pt-4">
+        <div class="mx-auto max-w-[960px] space-y-8">
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-surface-container p-6">
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-container px-3 py-0.5 text-xs font-medium text-on-primary-container">
+                <span class="material-symbols-outlined text-[15px]">verified</span>
+                Design System Specification
+              </span>
+              <h2 class="text-2xl font-medium text-on-surface">Google Gemini · Material Design 3 组件与令牌库</h2>
+              <p class="text-sm text-on-surface-variant">
+                100% 基于 <code class="rounded bg-surface-container-highest px-1.5 py-0.5 font-mono text-xs">gemini-google-ux.md</code> 抓取变量 + 纯 Tailwind CSS 原子类构建，以 Tonal Surface 替代重阴影。
+              </p>
+            </div>
+            <button
+              id="backToChatBtn"
+              type="button"
+              class="m3-state-layer inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-on-primary hover:opacity-90 active:opacity-80"
+            >
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span>返回 Gemini 对话</span>
+            </button>
+          </div>
+
+          <!-- 1. Tonal Surface Hierarchy -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-medium text-on-surface-variant">1. M3 色调表面层级（Tonal Surface Hierarchy）</h3>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <div class="rounded-2xl bg-surface p-4 ring-1 ring-outline-variant/50">
+                <div class="text-xs font-medium text-on-surface">Surface</div>
+                <div class="mt-1 font-mono text-[11px] text-on-surface-variant">--md-sys-color-surface</div>
+              </div>
+              <div class="rounded-2xl bg-surface-container-low p-4 ring-1 ring-outline-variant/40">
+                <div class="text-xs font-medium text-on-surface">Container Low</div>
+                <div class="mt-1 font-mono text-[11px] text-on-surface-variant">surface-container-low</div>
+              </div>
+              <div class="rounded-2xl bg-surface-container p-4 ring-1 ring-outline-variant/40">
+                <div class="text-xs font-medium text-on-surface">Container</div>
+                <div class="mt-1 font-mono text-[11px] text-on-surface-variant">surface-container</div>
+              </div>
+              <div class="rounded-2xl bg-surface-container-high p-4 ring-1 ring-outline-variant/40">
+                <div class="text-xs font-medium text-on-surface">Container High</div>
+                <div class="mt-1 font-mono text-[11px] text-on-surface-variant">surface-container-high</div>
+              </div>
+              <div class="rounded-2xl bg-surface-container-highest p-4 ring-1 ring-outline-variant/40">
+                <div class="text-xs font-medium text-on-surface">Container Highest</div>
+                <div class="mt-1 font-mono text-[11px] text-on-surface-variant">surface-container-highest</div>
+              </div>
+              <div class="rounded-2xl bg-primary-container p-4">
+                <div class="text-xs font-medium text-on-primary-container">Primary Container</div>
+                <div class="mt-1 font-mono text-[11px] text-on-primary-container/80">#d3e3fd / #004a77</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Buttons & State Layers -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-medium text-on-surface-variant">2. M3 胶囊按钮与动态态层（8% Hover / 12% Active）</h3>
+            <div class="flex flex-wrap items-center gap-3 rounded-3xl bg-surface-container-low p-6 ring-1 ring-outline-variant/40">
+              <button type="button" data-toast="点击了 Filled Primary 按钮" class="m3-state-layer inline-flex h-10 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-on-primary hover:opacity-90 active:opacity-80">
+                <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                <span>Filled Primary</span>
+              </button>
+              <button type="button" data-toast="点击了 Filled Tonal 按钮" class="m3-state-layer inline-flex h-10 items-center gap-2 rounded-full bg-primary-container px-5 text-sm font-medium text-on-primary-container hover:brightness-95 active:brightness-90">
+                <span class="material-symbols-outlined text-[18px]">edit_square</span>
+                <span>Filled Tonal</span>
+              </button>
+              <button type="button" data-toast="点击了 Outlined 按钮" class="m3-state-layer inline-flex h-10 items-center gap-2 rounded-full border border-outline-variant px-5 text-sm font-medium text-primary hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]">
+                <span class="material-symbols-outlined text-[18px]">share</span>
+                <span>Outlined</span>
+              </button>
+              <button type="button" data-toast="点击了 Text Button" class="m3-state-layer inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-primary hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]">
+                <span>Text Button</span>
+              </button>
+              <button type="button" data-toast="点击了 Icon Button" aria-label="图标按钮" class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]">
+                <span class="material-symbols-outlined">thumb_up</span>
+              </button>
+              <button type="button" data-toast="点击了 Tonal Icon Button" aria-label="色调图标按钮" class="m3-state-layer flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-highest text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12]">
+                <span class="material-symbols-outlined">tune</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Chips & Fact Check Highlights -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="space-y-3 rounded-3xl bg-surface-container-low p-6 ring-1 ring-outline-variant/40">
+              <h3 class="text-sm font-medium text-on-surface-variant">3. M3 Chips（筛选 / 建议 / 代码徽章）</h3>
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary-container px-3.5 text-xs font-medium text-on-primary-container">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  <span>Deep Research</span>
+                </span>
+                <span class="inline-flex h-8 items-center gap-1.5 rounded-full border border-outline-variant px-3.5 text-xs font-medium text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px]">code</span>
+                  <span>Canvas</span>
+                </span>
+                <span class="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-mono font-medium" style="background-color: var(--bard-color-code-chip-background); color: var(--bard-color-code-chip-foreground);">
+                  --bard-color-code-chip
+                </span>
+                <span class="inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-container-highest px-3 text-xs text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-primary">description</span>
+                  <span>design-spec.pdf</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-3 rounded-3xl bg-surface-container-low p-6 ring-1 ring-outline-variant/40">
+              <h3 class="text-sm font-medium text-on-surface-variant">4. Gemini 事实核查高亮令牌（Double-Check）</h3>
+              <p class="text-sm leading-relaxed text-on-surface">
+                <span class="rounded px-1.5 py-0.5" style="background-color: var(--bard-color-fact-check-tooltip-entailed-highlight); color: var(--bard-color-fact-title);">
+                  Material Design 3 通过色调表面层级表达视觉深度，减少高对比度投影。
+                </span>
+                而对于未经验证的断言，则会使用
+                <span class="rounded px-1.5 py-0.5" style="background-color: var(--bard-color-fact-check-tooltip-contradictory-highlight); color: var(--bard-color-fact-title-invalid);">
+                  琥珀色对比提示高亮
+                </span>
+                提醒用户进一步核实。
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Code Block Component -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-medium text-on-surface-variant">5. Gemini 代码块组件（使用抓取的 --bard-color-code-* 令牌）</h3>
+            <div class="overflow-hidden rounded-2xl border border-outline-variant/40" style="background-color: var(--bard-color-code-bg);">
+              <div class="flex items-center justify-between px-4 py-2.5 text-xs text-on-surface-variant" style="background-color: var(--bard-color-code-header-bg);">
+                <span class="font-mono font-medium">tailwind-m3-button.html</span>
+                <button
+                  type="button"
+                  data-copy-text='<button class="rounded-full bg-surface-container-high px-4 py-2 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12] transition">Gemini M3</button>'
+                  class="copy-code-btn m3-state-layer inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs hover:bg-on-surface/[0.08]"
+                >
+                  <span class="material-symbols-outlined text-[15px]">content_copy</span>
+                  <span>复制代码</span>
+                </button>
+              </div>
+              <pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6"><code><span class="tok-cm">&lt;!-- M3 Tonal Capsule with 8% Hover / 12% Active State Layer --&gt;</span>
+<span class="tok-kw">&lt;button</span> <span class="tok-var">class</span>=<span class="tok-str">"rounded-full bg-surface-container-high px-4 py-2 text-sm text-on-surface hover:bg-on-surface/[0.08] active:bg-on-surface/[0.12] transition"</span><span class="tok-kw">&gt;</span>
+  Gemini M3
+<span class="tok-kw">&lt;/button&gt;</span></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       M3 SNACKBAR / TOAST NOTIFICATION
+       ====================================================================== -->
+  <div
+    id="snackbar"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 translate-y-4 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm opacity-0 transition-all duration-200"
+    style="background-color: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);"
+  >
+    <span id="snackbarIcon" class="material-symbols-outlined text-[18px]">check_circle</span>
+    <span id="snackbarText">已复制到剪贴板</span>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
